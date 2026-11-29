@@ -2363,6 +2363,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/motions/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate skeletal motion with NVIDIA Kimodo
+         * @description Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.
+         */
+        post: operations["postV1MotionGeneration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/notifications": {
         parameters: {
             query?: never;
@@ -4133,6 +4153,24 @@ export interface components {
             model?: string;
             predictions?: components["schemas"]["Execution.ForecastPrediction"][];
             quantile_levels?: number[];
+        };
+        "Execution.MotionGenerationRequest": {
+            constraints?: Record<string, never>[];
+            /** @default 120 */
+            frames: number;
+            /** @example animator */
+            model: string;
+            /** @example A person walks forward and turns left. */
+            prompt?: string;
+            seed?: number;
+        };
+        "Execution.MotionGenerationResponse": {
+            bvh?: string;
+            /** @example 30 */
+            fps?: number;
+            frames?: number;
+            model?: string;
+            seed?: number;
         };
         /** @description Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected. */
         "Execution.SystemOneRequest": {
@@ -12699,6 +12737,111 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postV1MotionGeneration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Execution.MotionGenerationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Execution.MotionGenerationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1486,6 +1486,60 @@
         "type": "object",
         "x-go-name": "Execution.ForecastResponse"
       },
+      "Execution.MotionGenerationRequest": {
+        "properties": {
+          "constraints": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "frames": {
+            "default": 120,
+            "maximum": 300,
+            "minimum": 30,
+            "type": "integer"
+          },
+          "model": {
+            "example": "animator",
+            "type": "string"
+          },
+          "prompt": {
+            "example": "A person walks forward and turns left.",
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object",
+        "x-go-name": "Execution.MotionGenerationRequest"
+      },
+      "Execution.MotionGenerationResponse": {
+        "properties": {
+          "bvh": {
+            "type": "string"
+          },
+          "fps": {
+            "example": 30,
+            "type": "integer"
+          },
+          "frames": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Execution.MotionGenerationResponse"
+      },
       "Execution.SystemOneRequest": {
         "additionalProperties": false,
         "description": "Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected.",
@@ -15819,6 +15873,136 @@
         ]
       }
     },
+    "/v1/motions/generations": {
+      "post": {
+        "description": "Account-owned serving name or instance UUID. Provide a text prompt, Kimodo kinematic constraints, or both. Generates one SOMA-77 animation as BVH at 30 fps. Duration is 30 to 300 frames and defaults to 120. JSON requests are limited to 2 MiB.",
+        "operationId": "postV1MotionGeneration",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Execution.MotionGenerationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Execution.MotionGenerationResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Generate skeletal motion with NVIDIA Kimodo",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
     "/v1/notifications": {
       "get": {
         "description": "Returns notifications for the authenticated account, newest first.",
@@ -21318,10 +21502,10 @@
       "name": "Agent"
     },
     {
-      "name": "tutorial"
+      "name": "Shared Capacity"
     },
     {
-      "name": "Shared Capacity"
+      "name": "tutorial"
     }
   ]
 }
