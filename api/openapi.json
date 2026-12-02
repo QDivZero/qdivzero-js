@@ -385,6 +385,127 @@
         "type": "object",
         "x-go-name": "CatalogGPUResponse"
       },
+      "CellGemmaPresetRequest": {
+        "properties": {
+          "model": {
+            "description": "Account-owned CellGemma deployment UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "type": "object",
+        "x-go-name": "CellGemmaPresetRequest"
+      },
+      "Cellgemma.Catalog": {
+        "properties": {
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "deployments": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Deployment"
+            },
+            "type": "array"
+          },
+          "model": {
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Preset"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Catalog"
+      },
+      "Cellgemma.Deployment": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Deployment"
+      },
+      "Cellgemma.GeneChange": {
+        "properties": {
+          "control_expression": {
+            "type": "number"
+          },
+          "delta_log_expression": {
+            "type": "number"
+          },
+          "gene": {
+            "type": "string"
+          },
+          "predicted_expression": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.GeneChange"
+      },
+      "Cellgemma.Prediction": {
+        "properties": {
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "genes": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneChange"
+            },
+            "type": "array"
+          },
+          "model": {
+            "type": "string"
+          },
+          "preset": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Prediction"
+      },
+      "Cellgemma.Preset": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Preset"
+      },
       "ChangePasswordRequest": {
         "properties": {
           "current_password": {
@@ -11096,6 +11217,217 @@
           }
         ],
         "summary": "Request idempotent Boltz job cancellation",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets": {
+      "get": {
+        "description": "Includes CellGemma deployments available to the authenticated account.",
+        "operationId": "listCellGemmaPresets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Catalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the published CellGemma playground examples",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets/{preset}/predictions": {
+      "post": {
+        "description": "Runs a published example on the selected account-owned CellGemma vLLM deployment. The inference service decodes the completion with the fixed A549 expression decoder. Returns up to 24 featured genes and their predicted changes in log-normalized expression.",
+        "operationId": "predictCellGemmaPreset",
+        "parameters": [
+          {
+            "description": "Published example ID",
+            "in": "path",
+            "name": "preset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CellGemmaPresetRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Prediction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Run a published CellGemma example",
         "tags": [
           "AI Inference"
         ]
