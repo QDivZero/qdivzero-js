@@ -18,6 +18,9 @@
           "account_id": {
             "type": "string"
           },
+          "ai_credits": {
+            "type": "number"
+          },
           "balance": {
             "type": "number"
           }
@@ -385,21 +388,130 @@
         "type": "object",
         "x-go-name": "CatalogGPUResponse"
       },
-      "CellGemmaPresetRequest": {
+      "CellGemmaAssayGenes": {
         "properties": {
+          "assay": {
+            "type": "string"
+          },
+          "genes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "CellGemmaAssayGenes"
+      },
+      "CellGemmaAssayRequest": {
+        "properties": {
+          "assay": {
+            "type": "string"
+          },
+          "control": {
+            "$ref": "#/components/schemas/Cellgemma.ControlInput"
+          },
+          "include_profile": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "string"
+          },
+          "perturbations": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Perturbation"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "type": "array"
+          },
+          "target_genes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
+          }
+        },
+        "required": [
+          "assay",
+          "control",
+          "model",
+          "perturbations"
+        ],
+        "type": "object",
+        "x-go-name": "CellGemmaAssayRequest"
+      },
+      "CellGemmaPredictionRequest": {
+        "properties": {
+          "concentration_um": {
+            "type": "number"
+          },
+          "include_profile": {
+            "type": "boolean"
+          },
           "model": {
             "description": "Account-owned CellGemma deployment UUID.",
             "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "smiles": {
+            "type": "string"
+          },
+          "target_genes": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20,
+            "type": "array"
           }
         },
         "required": [
           "model"
         ],
         "type": "object",
-        "x-go-name": "CellGemmaPresetRequest"
+        "x-go-name": "CellGemmaPredictionRequest"
+      },
+      "Cellgemma.Assay": {
+        "properties": {
+          "controls": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.ControlOption"
+            },
+            "type": "array"
+          },
+          "gene_count": {
+            "type": "integer"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "max_perturbations": {
+            "type": "integer"
+          },
+          "normalization_depth": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Assay"
       },
       "Cellgemma.Catalog": {
         "properties": {
+          "assays": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Assay"
+            },
+            "type": "array"
+          },
           "cell_index": {
             "type": "integer"
           },
@@ -418,6 +530,12 @@
             },
             "type": "array"
           },
+          "experiments": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.ExperimentOption"
+            },
+            "type": "array"
+          },
           "model": {
             "type": "string"
           },
@@ -426,10 +544,47 @@
               "$ref": "#/components/schemas/Cellgemma.Preset"
             },
             "type": "array"
+          },
+          "supports_expression_profile": {
+            "type": "boolean"
           }
         },
         "type": "object",
         "x-go-name": "Cellgemma.Catalog"
+      },
+      "Cellgemma.ControlInput": {
+        "properties": {
+          "cell_line": {
+            "type": "string"
+          },
+          "expression": {
+            "additionalProperties": {
+              "format": "float32",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ControlInput"
+      },
+      "Cellgemma.ControlOption": {
+        "properties": {
+          "cell_line": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source_reference": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ControlOption"
       },
       "Cellgemma.Deployment": {
         "properties": {
@@ -445,6 +600,39 @@
         },
         "type": "object",
         "x-go-name": "Cellgemma.Deployment"
+      },
+      "Cellgemma.ExperimentOption": {
+        "properties": {
+          "cell_index": {
+            "type": "integer"
+          },
+          "cell_line": {
+            "type": "string"
+          },
+          "concentration_um": {
+            "type": "number"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "gene_count": {
+            "type": "integer"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.Preset"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.ExperimentOption"
       },
       "Cellgemma.GeneChange": {
         "properties": {
@@ -464,6 +652,51 @@
         "type": "object",
         "x-go-name": "Cellgemma.GeneChange"
       },
+      "Cellgemma.GeneExpression": {
+        "properties": {
+          "baseline_expression": {
+            "type": "number"
+          },
+          "control_expression": {
+            "type": "number"
+          },
+          "delta_log_expression": {
+            "type": "number"
+          },
+          "gene": {
+            "type": "string"
+          },
+          "mean_shift": {
+            "type": "number"
+          },
+          "model_emitted": {
+            "type": "boolean"
+          },
+          "model_residual": {
+            "type": "number"
+          },
+          "predicted_expression": {
+            "type": "number"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.GeneExpression"
+      },
+      "Cellgemma.Perturbation": {
+        "properties": {
+          "gene": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "smiles": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-go-name": "Cellgemma.Perturbation"
+      },
       "Cellgemma.Prediction": {
         "properties": {
           "cell_index": {
@@ -472,11 +705,26 @@
           "cell_line": {
             "type": "string"
           },
+          "completion_truncated": {
+            "type": "boolean"
+          },
           "concentration_um": {
             "type": "number"
           },
+          "control_id": {
+            "type": "string"
+          },
+          "control_source": {
+            "type": "string"
+          },
           "dataset": {
             "type": "string"
+          },
+          "expression_profile": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneExpression"
+            },
+            "type": "array"
           },
           "genes": {
             "items": {
@@ -489,6 +737,12 @@
           },
           "preset": {
             "type": "string"
+          },
+          "target_expression": {
+            "items": {
+              "$ref": "#/components/schemas/Cellgemma.GeneExpression"
+            },
+            "type": "array"
           }
         },
         "type": "object",
@@ -11222,20 +11476,41 @@
         ]
       }
     },
-    "/v1/cellgemma/presets": {
+    "/v1/cellgemma/assays/{assay}/genes": {
       "get": {
-        "description": "Includes CellGemma deployments available to the authenticated account.",
-        "operationId": "listCellGemmaPresets",
+        "description": "",
+        "operationId": "listCellGemmaAssayGenes",
+        "parameters": [
+          {
+            "description": "Published assay ID",
+            "in": "path",
+            "name": "assay",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Cellgemma.Catalog"
+                  "$ref": "#/components/schemas/CellGemmaAssayGenes"
                 }
               }
             },
             "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
           },
           "401": {
             "content": {
@@ -11276,32 +11551,21 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "List the published CellGemma playground examples",
+        "summary": "List the gene symbols for a CellGemma assay",
         "tags": [
           "AI Inference"
         ]
       }
     },
-    "/v1/cellgemma/presets/{preset}/predictions": {
+    "/v1/cellgemma/predictions": {
       "post": {
-        "description": "Runs a published example on the selected account-owned CellGemma vLLM deployment. The inference service decodes the completion with the fixed A549 expression decoder. Returns up to 24 featured genes and their predicted changes in log-normalized expression.",
-        "operationId": "predictCellGemmaPreset",
-        "parameters": [
-          {
-            "description": "Published example ID",
-            "in": "path",
-            "name": "preset",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
+        "description": "Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.",
+        "operationId": "predictCellGemmaAssay",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CellGemmaPresetRequest"
+                "$ref": "#/components/schemas/CellGemmaAssayRequest"
               }
             }
           },
@@ -11427,7 +11691,218 @@
             "ApiKeyAuth": []
           }
         ],
-        "summary": "Run a published CellGemma example",
+        "summary": "Predict a CellGemma response with a published assay decoder",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets": {
+      "get": {
+        "description": "Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.",
+        "operationId": "listCellGemmaPresets",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Catalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "List the published CellGemma playground examples",
+        "tags": [
+          "AI Inference"
+        ]
+      }
+    },
+    "/v1/cellgemma/presets/{preset}/predictions": {
+      "post": {
+        "description": "Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset \"custom\" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.",
+        "operationId": "predictCellGemmaPreset",
+        "parameters": [
+          {
+            "description": "Published example ID or custom",
+            "in": "path",
+            "name": "preset",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CellGemmaPredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cellgemma.Prediction"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "504": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Gateway Timeout"
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Predict the response to a CellGemma perturbation",
         "tags": [
           "AI Inference"
         ]

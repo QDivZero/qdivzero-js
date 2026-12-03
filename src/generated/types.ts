@@ -1300,6 +1300,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/cellgemma/assays/{assay}/genes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the gene symbols for a CellGemma assay */
+        get: operations["listCellGemmaAssayGenes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/cellgemma/predictions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Predict a CellGemma response with a published assay decoder
+         * @description Uses a public control ID or a submitted normalized expression profile and the selected assay's chemical, genetic, cytokine or clinical perturbations. Chemical prompts use a fixed 0.5 µM reference condition. Optional outputs include the full profile and expression for up to 20 target genes.
+         */
+        post: operations["predictCellGemmaAssay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/cellgemma/presets": {
         parameters: {
             query?: never;
@@ -1309,7 +1346,7 @@ export interface paths {
         };
         /**
          * List the published CellGemma playground examples
-         * @description Includes CellGemma deployments available to the authenticated account.
+         * @description Includes the CellGemma deployments available to the authenticated account, supported assay decoders and public controls, and published examples.
          */
         get: operations["listCellGemmaPresets"];
         put?: never;
@@ -1330,8 +1367,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Run a published CellGemma example
-         * @description Runs a published example on the selected account-owned CellGemma vLLM deployment. The inference service decodes the completion with the fixed A549 expression decoder. Returns up to 24 featured genes and their predicted changes in log-normalized expression.
+         * Predict the response to a CellGemma perturbation
+         * @description Runs a published A549 chemical example, a custom A549 substance, or a published K562 genetic example on the selected CellGemma vLLM deployment. Custom substances use the reserved preset "custom" with name and smiles. The concentration defaults to 0.5 µM. Each prediction returns up to 24 featured genes. Set include_profile to true for the full expression profile. Supply up to 20 target_genes for expression at specific genes.
          */
         post: operations["predictCellGemmaPreset"];
         delete?: never;
@@ -3745,6 +3782,7 @@ export interface components {
         };
         AccountBalanceResponse: {
             account_id?: string;
+            ai_credits?: number;
             balance?: number;
         };
         AccountListResponse: {
@@ -3861,23 +3899,74 @@ export interface components {
             stock_status?: string;
             vram_gb?: number;
         };
-        CellGemmaPresetRequest: {
+        CellGemmaAssayGenes: {
+            assay?: string;
+            genes?: string[];
+        };
+        CellGemmaAssayRequest: {
+            assay: string;
+            control: components["schemas"]["Cellgemma.ControlInput"];
+            include_profile?: boolean;
+            model: string;
+            perturbations: components["schemas"]["Cellgemma.Perturbation"][];
+            target_genes?: string[];
+        };
+        CellGemmaPredictionRequest: {
+            concentration_um?: number;
+            include_profile?: boolean;
             /** @description Account-owned CellGemma deployment UUID. */
             model: string;
+            name?: string;
+            smiles?: string;
+            target_genes?: string[];
+        };
+        "Cellgemma.Assay": {
+            controls?: components["schemas"]["Cellgemma.ControlOption"][];
+            gene_count?: number;
+            id?: string;
+            kind?: string;
+            label?: string;
+            max_perturbations?: number;
+            normalization_depth?: number;
         };
         "Cellgemma.Catalog": {
+            assays?: components["schemas"]["Cellgemma.Assay"][];
             cell_index?: number;
             cell_line?: string;
             concentration_um?: number;
             dataset?: string;
             deployments?: components["schemas"]["Cellgemma.Deployment"][];
+            experiments?: components["schemas"]["Cellgemma.ExperimentOption"][];
             model?: string;
             presets?: components["schemas"]["Cellgemma.Preset"][];
+            supports_expression_profile?: boolean;
+        };
+        "Cellgemma.ControlInput": {
+            cell_line?: string;
+            expression?: {
+                [key: string]: number;
+            };
+            id?: string;
+        };
+        "Cellgemma.ControlOption": {
+            cell_line?: string;
+            id?: string;
+            source_reference?: string;
         };
         "Cellgemma.Deployment": {
             id?: string;
             label?: string;
             state?: string;
+        };
+        "Cellgemma.ExperimentOption": {
+            cell_index?: number;
+            cell_line?: string;
+            concentration_um?: number;
+            dataset?: string;
+            gene_count?: number;
+            kind?: string;
+            model?: string;
+            presets?: components["schemas"]["Cellgemma.Preset"][];
         };
         "Cellgemma.GeneChange": {
             control_expression?: number;
@@ -3885,14 +3974,34 @@ export interface components {
             gene?: string;
             predicted_expression?: number;
         };
+        "Cellgemma.GeneExpression": {
+            baseline_expression?: number;
+            control_expression?: number;
+            delta_log_expression?: number;
+            gene?: string;
+            mean_shift?: number;
+            model_emitted?: boolean;
+            model_residual?: number;
+            predicted_expression?: number;
+        };
+        "Cellgemma.Perturbation": {
+            gene?: string;
+            name?: string;
+            smiles?: string;
+        };
         "Cellgemma.Prediction": {
             cell_index?: number;
             cell_line?: string;
+            completion_truncated?: boolean;
             concentration_um?: number;
+            control_id?: string;
+            control_source?: string;
             dataset?: string;
+            expression_profile?: components["schemas"]["Cellgemma.GeneExpression"][];
             genes?: components["schemas"]["Cellgemma.GeneChange"][];
             model?: string;
             preset?: string;
+            target_expression?: components["schemas"]["Cellgemma.GeneExpression"][];
         };
         "Cellgemma.Preset": {
             id?: string;
@@ -9511,6 +9620,179 @@ export interface operations {
             };
         };
     };
+    listCellGemmaAssayGenes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Published assay ID */
+                assay: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CellGemmaAssayGenes"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    predictCellGemmaAssay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CellGemmaAssayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cellgemma.Prediction"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported Media Type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     listCellGemmaPresets: {
         parameters: {
             query?: never;
@@ -9563,14 +9845,14 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Published example ID */
+                /** @description Published example ID or custom */
                 preset: string;
             };
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CellGemmaPresetRequest"];
+                "application/json": components["schemas"]["CellGemmaPredictionRequest"];
             };
         };
         responses: {
