@@ -4717,6 +4717,7 @@ export interface components {
             cf_turnstile_response?: string;
             email: string;
             password: string;
+            prefer_passkey?: boolean;
             totp_code?: string;
         };
         LoginResponse: {
