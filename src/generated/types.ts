@@ -1817,7 +1817,7 @@ export interface paths {
         put?: never;
         /**
          * Index documents directly
-         * @description Indexes documents into a vector database synchronously. Accepts a browser session or a Bearer account or personal API key.
+         * @description Indexes documents into a vector database synchronously. Send JSON with content or file.filename and base64 file.file_data, or send multipart/form-data with id and file fields. Accepts a browser session or a Bearer account or personal API key.
          */
         post: operations["postVectorDatabaseIndexDirect"];
         delete?: never;
@@ -1837,7 +1837,7 @@ export interface paths {
         put?: never;
         /**
          * Enqueue an index job
-         * @description Enqueues documents for asynchronous indexing into a vector database. Accepts a browser session or a Bearer account or personal API key.
+         * @description Enqueues documents for asynchronous indexing into a vector database. Accepts inline JSON attachments or multipart/form-data with id and file fields. Attached files are extracted before the indexing job is queued.
          */
         post: operations["postVectorDatabaseIndexJobs"];
         delete?: never;
@@ -3310,7 +3310,7 @@ export interface paths {
         put?: never;
         /**
          * Answer typed questions about a text or JSON state
-         * @description Account-owned decision serving name or instance UUID, public:clef-flash, or subscription:cloudflare/clef-flash when configured. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata; Clef Flash requests are limited to 20 MB including the RunPod input envelope. Response limit 1 MiB, nesting 64. Optional images accepts up to four inline base64 PNG, JPEG or WebP data URLs, at most 5 MiB decoded and 16 million pixels per image. Images require Clef Flash or a compatible managed decision instance. Nested media and unknown fields are rejected. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma; Clef and Nimble reject nonempty global instructions. Timeout two minutes after readiness.
+         * @description Account-owned decision serving name or instance UUID, or a configured Clef Flash or Clef 2 public or subscription alias. Up to 64 questions, choice 1..26 options, noul optional true/false descriptions, score 2..10 ordered levels. Request limit 32 MiB with 1 MiB of non-image metadata. Response limit 1 MiB, nesting 64. Compatible models accept up to four inline PNG, JPEG or WebP images, up to 5 MiB decoded per image. Clef 2 accepts up to 32 images and 16 MiB decoded in total. Question instructions and descriptions are strings or null. Optional global instructions are supported by native Qwen and DiffusionGemma. Timeout two minutes after readiness.
          */
         post: operations["postV1SystemOne"];
         delete?: never;
@@ -4201,6 +4201,12 @@ export interface components {
         DismissResponse: {
             dismissed?: number;
         };
+        DocumentFileInput: {
+            file_data?: string;
+            file_id?: string;
+            file_url?: string;
+            filename?: string;
+        };
         EmbeddingsRequestEnvelope: {
             input?: number[];
             model?: string;
@@ -4360,9 +4366,9 @@ export interface components {
             model?: string;
             seed?: number;
         };
-        /** @description Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding only the top-level images value; at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require Qwen3.5-9B, DiffusionGemma, Clef or Clef Flash; Nimble rejects images. Nested media inputs and unknown fields are rejected. */
+        /** @description Request up to 32 MiB and depth 64, with at most 1 MiB of original JSON excluding the top-level images value and at most 64 questions. Each instructions/criteria value is bounded to 64 KiB of JSON. Images require a compatible decision model, such as Clef 2, Clef Flash, Qwen3.5-9B or DiffusionGemma. */
         "Execution.SystemOneRequest": {
-            /** @description Inline images only, in attachment order. At most 5 MiB decoded and 16 million pixels each. Runtime validates actual image content and its declared MIME type. Remote and file URLs, malformed base64 and null are rejected. */
+            /** @description Inline images in attachment order, up to 16 million pixels each. Clef 2 supports 32 images and 16 MiB decoded in total. Other compatible models accept up to four images and 5 MiB decoded per image. */
             images?: string[];
             /** @description Native Qwen/DiffusionGemma global instructions; Clef/Nimble reject nonempty global instructions. */
             instructions?: string | null;
@@ -4556,6 +4562,7 @@ export interface components {
         IndexDocumentRequest: {
             content?: string;
             content_image_url?: string;
+            file?: components["schemas"]["DocumentFileInput"];
             id?: string;
             /** @description Up to 28 exact-match filterable metadata fields per document. */
             metadata?: {
@@ -4913,8 +4920,11 @@ export interface components {
         PublicEndpointPriceResponse: {
             audio_per_hour_eur?: number;
             cached_input_per_million_eur?: number;
+            image_input_per_million_eur?: number;
             input_per_million_eur?: number;
             output_per_million_eur?: number;
+            video_480p_per_second_eur?: number;
+            video_768p_per_second_eur?: number;
         };
         PublicEndpointResponse: {
             name?: string;
@@ -5359,9 +5369,12 @@ export interface components {
             providers?: components["schemas"]["ServingProviderResponse"][];
             public_audio_per_hour_eur?: number;
             public_cached_input_per_million_eur?: number;
+            public_image_input_per_million_eur?: number;
             public_input_per_million_eur?: number;
             public_output_per_million_eur?: number;
             public_region?: string;
+            public_video_480p_per_second_eur?: number;
+            public_video_768p_per_second_eur?: number;
             realtime_mode?: string;
             realtime_profile?: string;
             state?: string;
@@ -11157,6 +11170,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IndexDocumentsRequest"];
+                "multipart/form-data": {
+                    /** @description JSON chunking configuration */
+                    chunking?: string;
+                    /** @description Optional text to index with the file */
+                    content?: string;
+                    content_image_url?: string;
+                    /**
+                     * Format: binary
+                     * @description Original document, up to 50 MiB
+                     */
+                    file: string;
+                    /** @description Document ID */
+                    id: string;
+                    /** @description JSON object of string metadata */
+                    metadata?: string;
+                    /** @description JSON document source */
+                    source?: string;
+                };
             };
         };
         responses: {
@@ -11213,6 +11244,24 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["IndexDocumentsRequest"];
+                "multipart/form-data": {
+                    /** @description JSON chunking configuration */
+                    chunking?: string;
+                    /** @description Optional text to index with the file */
+                    content?: string;
+                    content_image_url?: string;
+                    /**
+                     * Format: binary
+                     * @description Original document, up to 50 MiB
+                     */
+                    file: string;
+                    /** @description Document ID */
+                    id: string;
+                    /** @description JSON object of string metadata */
+                    metadata?: string;
+                    /** @description JSON document source */
+                    source?: string;
+                };
             };
         };
         responses: {
@@ -15212,6 +15261,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            /** @description Payment Required */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Forbidden */
             403: {
                 headers: {
@@ -15241,6 +15299,15 @@ export interface operations {
             };
             /** @description Unsupported Media Type */
             415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17049,7 +17116,7 @@ export interface operations {
                      * @description Random seed
                      */
                     seed?: number;
-                    /** @description Output short edge; only valid with aspect_ratio=adaptive */
+                    /** @description Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio. */
                     short_edge?: number;
                     /**
                      * @description Generation task: t2va, fl2va, ref2va, t2v, or i2v
@@ -17123,7 +17190,7 @@ export interface operations {
                      * @description Random seed
                      */
                     seed?: number;
-                    /** @description Output short edge; only valid with aspect_ratio=adaptive */
+                    /** @description Output short edge for adaptive aspect ratio. H3 Lite accepts 480 or 768 with any supported aspect ratio. */
                     short_edge?: number;
                     /**
                      * @description Generation task: t2va, fl2va, ref2va, t2v, or i2v
