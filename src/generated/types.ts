@@ -1388,7 +1388,7 @@ export interface paths {
         put?: never;
         /**
          * OpenAI-compatible chat completions
-         * @description Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+         * @description Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.
          */
         post: operations["postV1ChatCompletions"];
         delete?: never;
@@ -2882,7 +2882,7 @@ export interface paths {
         put?: never;
         /**
          * OpenAI-compatible Responses API
-         * @description Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.
+         * @description Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when "stream": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.
          */
         post: operations["postV1Responses"];
         delete?: never;
@@ -4029,6 +4029,7 @@ export interface components {
             speaker?: string;
             stream?: boolean;
             temperature?: number;
+            tool_choice?: Record<string, never>;
             tools?: Record<string, never>[];
             top_p?: number;
         };
@@ -4555,6 +4556,11 @@ export interface components {
             user?: string;
             width?: number;
         };
+        ImagePriceTierResponse: {
+            editing_per_image?: number;
+            generation_per_image?: number;
+            max_pixels?: number;
+        };
         ImpersonationInfo: {
             impersonator_email?: string;
             impersonator_user_id?: string;
@@ -4599,8 +4605,10 @@ export interface components {
             cost_optimization_min_savings_percent?: number;
             created_at?: string;
             description?: string;
+            download_size_bytes?: number;
             estimated_required_vram_gb?: number;
             failure_reason?: string;
+            gguf_model_path?: string;
             gpu_count?: number;
             gpu_preferences?: components["schemas"]["GpuPreferenceResponse"][];
             huggingface_repo_id?: string;
@@ -4920,13 +4928,14 @@ export interface components {
         PublicEndpointPriceResponse: {
             audio_per_hour_eur?: number;
             cached_input_per_million_eur?: number;
-            image_input_per_million_eur?: number;
+            execution_per_second_usd?: number;
             input_per_million_eur?: number;
             output_per_million_eur?: number;
             video_480p_per_second_eur?: number;
             video_768p_per_second_eur?: number;
         };
         PublicEndpointResponse: {
+            image_price_tiers_eur?: components["schemas"]["ImagePriceTierResponse"][];
             name?: string;
             price?: components["schemas"]["PublicEndpointPriceResponse"];
             region?: string;
@@ -5127,6 +5136,7 @@ export interface components {
             store?: boolean;
             stream?: boolean;
             thinking_token_budget?: number;
+            tool_choice?: number[];
             tools?: number[];
             type?: string;
         };
@@ -5369,7 +5379,8 @@ export interface components {
             providers?: components["schemas"]["ServingProviderResponse"][];
             public_audio_per_hour_eur?: number;
             public_cached_input_per_million_eur?: number;
-            public_image_input_per_million_eur?: number;
+            public_execution_per_second_usd?: number;
+            public_image_price_tiers_eur?: components["schemas"]["ImagePriceTierResponse"][];
             public_input_per_million_eur?: number;
             public_output_per_million_eur?: number;
             public_region?: string;

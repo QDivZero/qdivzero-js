@@ -842,6 +842,9 @@
           "temperature": {
             "type": "number"
           },
+          "tool_choice": {
+            "type": "object"
+          },
           "tools": {
             "items": {
               "type": "object"
@@ -2580,6 +2583,21 @@
         "type": "object",
         "x-go-name": "ImageGenerationRequest"
       },
+      "ImagePriceTierResponse": {
+        "properties": {
+          "editing_per_image": {
+            "type": "number"
+          },
+          "generation_per_image": {
+            "type": "number"
+          },
+          "max_pixels": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "x-go-name": "ImagePriceTierResponse"
+      },
       "ImpersonationInfo": {
         "properties": {
           "impersonator_email": {
@@ -2713,10 +2731,16 @@
           "description": {
             "type": "string"
           },
+          "download_size_bytes": {
+            "type": "integer"
+          },
           "estimated_required_vram_gb": {
             "type": "number"
           },
           "failure_reason": {
+            "type": "string"
+          },
+          "gguf_model_path": {
             "type": "string"
           },
           "gpu_count": {
@@ -3752,7 +3776,7 @@
           "cached_input_per_million_eur": {
             "type": "number"
           },
-          "image_input_per_million_eur": {
+          "execution_per_second_usd": {
             "type": "number"
           },
           "input_per_million_eur": {
@@ -3773,6 +3797,12 @@
       },
       "PublicEndpointResponse": {
         "properties": {
+          "image_price_tiers_eur": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePriceTierResponse"
+            },
+            "type": "array"
+          },
           "name": {
             "type": "string"
           },
@@ -4431,6 +4461,12 @@
           },
           "thinking_token_budget": {
             "type": "integer"
+          },
+          "tool_choice": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
           },
           "tools": {
             "items": {
@@ -5166,8 +5202,14 @@
           "public_cached_input_per_million_eur": {
             "type": "number"
           },
-          "public_image_input_per_million_eur": {
+          "public_execution_per_second_usd": {
             "type": "number"
+          },
+          "public_image_price_tiers_eur": {
+            "items": {
+              "$ref": "#/components/schemas/ImagePriceTierResponse"
+            },
+            "type": "array"
           },
           "public_input_per_million_eur": {
             "type": "number"
@@ -11961,7 +12003,7 @@
     },
     "/v1/chat/completions": {
       "post": {
-        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
+        "description": "Executes a chat completion using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User content can include file parts with file.filename and base64 file.file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns images in choices[].message.images or choices[].delta.images on streams.",
         "operationId": "postV1ChatCompletions",
         "parameters": [
           {
@@ -18342,7 +18384,7 @@
         ]
       },
       "post": {
-        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input.",
+        "description": "Executes a Responses API request using a managed instance or public model. Accepts Bearer access tokens or API keys. Supports streaming (SSE) when \"stream\": true. User message content can include input_file parts with filename and base64 file_data. Accepts up to 10 documents and 50 MiB of decoded files per request. Extracted document text is included in the model input. The image_generation tool accepts a separate image model, an optional size, and an action of auto, generate, or edit. It returns an image_generation_call output item with a Base64 result.",
         "operationId": "postV1Responses",
         "parameters": [
           {
