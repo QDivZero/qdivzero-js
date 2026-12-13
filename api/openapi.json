@@ -4418,6 +4418,12 @@
             },
             "type": "array"
           },
+          "encryption": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array"
+          },
           "input": {
             "items": {
               "type": "integer"
@@ -5231,6 +5237,12 @@
           },
           "realtime_profile": {
             "type": "string"
+          },
+          "reasoning_efforts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "state": {
             "type": "string"
@@ -10068,6 +10080,34 @@
           }
         },
         "summary": "Refresh the browser session",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/v1/auth/refresh/logout": {
+      "post": {
+        "description": "Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.",
+        "operationId": "postAuthRefreshLogout",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Revoke the current browser refresh session",
         "tags": [
           "Auth"
         ]

@@ -912,6 +912,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/refresh/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revoke the current browser refresh session
+         * @description Revokes the refresh session identified by the HTTP-only qdiv0_refresh cookie. Requires a request from Platform. No request body or token in the response.
+         */
+        post: operations["postAuthRefreshLogout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/register": {
         parameters: {
             query?: never;
@@ -5121,6 +5141,7 @@ export interface components {
         };
         ResponsesRequestEnvelope: {
             context_management?: components["schemas"]["Protocol.ContextManagement"][];
+            encryption?: number[];
             input?: number[];
             instructions?: string;
             max_output_tokens?: number;
@@ -5388,6 +5409,7 @@ export interface components {
             public_video_768p_per_second_eur?: number;
             realtime_mode?: string;
             realtime_profile?: string;
+            reasoning_efforts?: string[];
             state?: string;
             supported_protocols?: string[];
             supports_duplex?: boolean;
@@ -8505,6 +8527,40 @@ export interface operations {
             };
             /** @description Internal Server Error */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    postAuthRefreshLogout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
