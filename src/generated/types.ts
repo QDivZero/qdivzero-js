@@ -4034,6 +4034,8 @@ export interface components {
         };
         ChatMessageEnvelope: {
             content?: number[];
+            /** @description Optional participant alias for system, developer, user or assistant messages. Not authenticated identity. */
+            name?: string;
             reasoning?: string;
             reasoning_content?: string;
             role?: string;
@@ -4120,9 +4122,12 @@ export interface components {
             serving_name?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -4646,9 +4651,12 @@ export interface components {
             serving_name?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -4883,9 +4891,12 @@ export interface components {
             scheduling_mode?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -4908,9 +4919,12 @@ export interface components {
             smart_allow_spot?: boolean;
             smart_current_gpu?: components["schemas"]["CatalogGPUResponse"];
             smart_current_price_per_hour_eur?: number;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_recommended_max_price_per_hour_eur?: number;
@@ -4924,9 +4938,12 @@ export interface components {
             scheduling_mode?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -5082,9 +5099,12 @@ export interface components {
             serving_name?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_usd?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -5724,9 +5744,12 @@ export interface components {
             serving_name?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_eur?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_region?: string;
@@ -5744,9 +5767,12 @@ export interface components {
             serving_name?: string;
             smart_allow_community?: boolean;
             smart_allow_spot?: boolean;
+            smart_max_gpu_count?: number;
             smart_max_price_per_hour_usd?: number;
             smart_min_gpu_class?: string;
+            smart_min_host_ram_gb?: number;
             smart_min_total_tflops?: number;
+            smart_min_vram_gb?: number;
             smart_provider_filter_mode?: string;
             smart_provider_preference?: string;
             smart_regions?: string[];
@@ -10044,6 +10070,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description Account firewall slug. Must match firewall in the request body if both are provided. */
+                "X-Firewall"?: string;
                 /** @description Set true to redact user, developer and tool text before every model call. System and assistant messages, including tool-call arguments, stay intact. Privacy filter failures stop inference. */
                 "x-paranoid"?: boolean;
                 /** @description Choose redacted (default) or mask; mask returns request-local substitutions */
