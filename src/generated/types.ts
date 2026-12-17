@@ -13192,6 +13192,8 @@ export interface operations {
             query?: {
                 /** @description Time range (24h, 7d, 30d) */
                 range?: "24h" | "7d" | "30d";
+                /** @description Only return resource metrics, skipping billing */
+                metrics_only?: boolean;
             };
             header?: never;
             path: {
