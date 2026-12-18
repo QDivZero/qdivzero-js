@@ -2620,6 +2620,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/public/ai_credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Public AI Credits pricing catalog
+         * @description Returns public GPU, service, and model pricing in AI Credits. Model tariffs match Unlimited Basic and Pro. No authentication required.
+         */
+        get: operations["getV1PublicAICreditPricing"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/public/endpoints": {
         parameters: {
             query?: never;
@@ -4961,6 +4981,59 @@ export interface components {
         "Protocol.ContextManagement": {
             compact_threshold?: number;
             type?: string;
+        };
+        PublicAICreditPricingGPU: {
+            availability?: components["schemas"]["PublicPricingAvailability"];
+            capacity_tier?: string;
+            city?: string;
+            country?: string;
+            display_name?: string;
+            download_size_bytes?: number;
+            estimated_download_cost_ai_credits?: number;
+            estimated_one_hour_cost_ai_credits?: number;
+            estimated_spot_reserve_ai_credits?: number;
+            gpu_count?: number;
+            market_type?: string;
+            network_download_price_per_gb_ai_credits?: number;
+            network_estimate_available?: boolean;
+            network_pricing_known?: boolean;
+            network_upload_price_per_gb_ai_credits?: number;
+            price_ai_credits_per_hour?: number;
+            provider_codename?: string;
+            public_gpu_id?: string;
+            region?: string;
+            vram_gb?: number;
+        };
+        PublicAICreditPricingModel: {
+            audio_per_hour?: number;
+            cached_input_per_million?: number;
+            execution_priced?: boolean;
+            image_price_tiers?: components["schemas"]["ImagePriceTierResponse"][];
+            included?: boolean;
+            input_per_million?: number;
+            model?: string;
+            name?: string;
+            output_per_million?: number;
+            plan_codes?: string[];
+            region?: string;
+            video_480p_per_second?: number;
+            video_768p_per_second?: number;
+        };
+        PublicAICreditPricingResponse: {
+            models?: components["schemas"]["PublicAICreditPricingModel"][];
+            services?: components["schemas"]["PublicAICreditPricingService"][];
+            updated_at?: string;
+            version?: number;
+        };
+        PublicAICreditPricingService: {
+            billing_model?: string;
+            currency?: string;
+            gpus?: components["schemas"]["PublicAICreditPricingGPU"][];
+            id?: string;
+            name?: string;
+            price_ai_credits_per_gb_hour?: number;
+            status?: string;
+            unit?: string;
         };
         PublicEndpointPriceResponse: {
             audio_per_hour_eur?: number;
@@ -13898,6 +13971,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    getV1PublicAICreditPricing: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicAICreditPricingResponse"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
